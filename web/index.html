@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wally</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">W</div>
+      <div>
+        <h1>Wally</h1>
+        <p class="subtitle">Assistente técnico — WhatsApp Business Platform</p>
+      </div>
+    </div>
+    <button id="reset-btn" type="button" title="Limpar conversa">Nova conversa</button>
+  </header>
+
+  <main id="chat" class="chat" aria-live="polite"></main>
+
+  <form id="form" class="composer">
+    <textarea
+      id="input"
+      placeholder="Digite sua pergunta… (Enter envia, Shift+Enter quebra linha)"
+      rows="1"
+      autocomplete="off"
+    ></textarea>
+    <button id="send-btn" type="submit">Enviar</button>
+  </form>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
