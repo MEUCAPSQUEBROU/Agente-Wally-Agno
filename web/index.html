@@ -3,32 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wally</title>
+  <title>Wally — WhatsApp Business Platform</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-card">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>
+      <p>Solte a imagem para enviar</p>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand">
-      <div class="logo">W</div>
+      <div class="logo" aria-hidden="true">W</div>
       <div>
         <h1>Wally</h1>
-        <p class="subtitle">Assistente técnico — WhatsApp Business Platform</p>
+        <p class="subtitle">
+          <span class="status-dot" aria-hidden="true"></span>
+          WhatsApp Business Platform
+        </p>
       </div>
     </div>
-    <button id="reset-btn" type="button" title="Limpar conversa">Nova conversa</button>
+    <button id="reset-btn" type="button" title="Nova conversa">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9" />
+        <polyline points="3 4 3 10 9 10" />
+      </svg>
+      Nova conversa
+    </button>
   </header>
 
   <main id="chat" class="chat" aria-live="polite"></main>
 
+  <button id="scroll-bottom-btn" class="scroll-bottom-btn" type="button" title="Ir para o final" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  </button>
+
   <form id="form" class="composer">
-    <textarea
-      id="input"
-      placeholder="Digite sua pergunta… (Enter envia, Shift+Enter quebra linha)"
-      rows="1"
-      autocomplete="off"
-    ></textarea>
-    <button id="send-btn" type="submit">Enviar</button>
+    <div class="composer-shell">
+      <div id="attachment-preview" class="attachment-preview" hidden>
+        <img id="attachment-thumb" alt="Imagem anexada" />
+        <div class="attachment-meta">
+          <span id="attachment-name"></span>
+          <button id="attachment-remove" type="button" title="Remover imagem" aria-label="Remover imagem">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="composer-row">
+        <button id="attach-btn" type="button" title="Anexar imagem" aria-label="Anexar imagem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+          </svg>
+        </button>
+        <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+        <textarea
+          id="input"
+          placeholder="Pergunte sobre Cloud API, templates, webhooks, pricing… ou solte uma imagem aqui"
+          rows="1"
+          autocomplete="off"
+        ></textarea>
+        <button id="send-btn" type="submit" title="Enviar (Enter)" aria-label="Enviar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
   </form>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button class="lightbox-close" type="button" aria-label="Fechar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+    <img id="lightbox-img" alt="Imagem ampliada" />
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
 
   <script src="/static/app.js"></script>
 </body>

@@ -6,13 +6,16 @@ from pathlib import Path
 from typing import AsyncIterator
 
 from agno.db.in_memory import InMemoryDb
-from fastapi import FastAPI, HTTPException
+from agno.media import Image as AgnoImage
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
 
 from app.agents.wally import build_wally
 from app.config import settings
+
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+ALLOWED_IMAGE_MIME = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
@@ -20,11 +23,6 @@ app = FastAPI(title=settings.app_name, version=settings.app_version)
 
 _db = InMemoryDb()
 _agent = build_wally(db=_db)
-
-
-class ChatRequest(BaseModel):
-    message: str = Field(..., min_length=1)
-    session_id: str | None = None
 
 
 @app.post("/api/session")
@@ -39,19 +37,47 @@ def delete_session(session_id: str) -> dict[str, bool]:
 
 
 @app.post("/api/chat")
-async def chat(req: ChatRequest) -> StreamingResponse:
-    if not req.message.strip():
-        raise HTTPException(status_code=400, detail="message is empty")
+async def chat(
+    message: str = Form(""),
+    session_id: str | None = Form(None),
+    image: UploadFile | None = File(None),
+) -> StreamingResponse:
+    text = message.strip()
+    has_image = image is not None and image.filename
 
-    session_id = req.session_id or uuid.uuid4().hex
+    if not text and not has_image:
+        raise HTTPException(status_code=400, detail="message or image is required")
+
+    images: list[AgnoImage] | None = None
+    if has_image:
+        if image.content_type not in ALLOWED_IMAGE_MIME:
+            raise HTTPException(
+                status_code=400,
+                detail=f"unsupported image type: {image.content_type}",
+            )
+        content = await image.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="empty image file")
+        if len(content) > MAX_IMAGE_BYTES:
+            raise HTTPException(status_code=413, detail="image too large (max 10 MB)")
+        images = [AgnoImage(content=content, mime_type=image.content_type)]
+
+    prompt = text or (
+        "O usuário enviou esta imagem sem texto. Aplique o roteiro de "
+        "análise de imagens: diga o que a imagem é, transcreva o que for "
+        "relevante, faça o diagnóstico técnico no contexto da WhatsApp "
+        "Business Platform e sugira o próximo passo."
+    )
+    session_id = session_id or uuid.uuid4().hex
 
     async def event_stream() -> AsyncIterator[bytes]:
         yield _sse({"type": "session", "session_id": session_id})
         try:
             stream = _agent.arun(
-                req.message,
+                prompt,
                 session_id=session_id,
                 stream=True,
+                images=images,
             )
             async for event in stream:
                 name = getattr(event, "event", "")
