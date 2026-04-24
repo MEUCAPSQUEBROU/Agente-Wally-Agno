@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from agno.db.json import JsonDb
 from rich.console import Console
 from rich.panel import Panel
 
 from app.agents.wally import build_wally
-from app.config import settings
+from app.config import ROOT_DIR, settings
 
 
 def main() -> None:
@@ -21,7 +22,9 @@ def main() -> None:
         )
     )
 
-    agent = build_wally()
+    sessions_dir = ROOT_DIR / "data" / "sessions"
+    sessions_dir.mkdir(parents=True, exist_ok=True)
+    agent = build_wally(db=JsonDb(db_path=str(sessions_dir)))
 
     while True:
         try:

@@ -5,23 +5,25 @@ import uuid
 from pathlib import Path
 from typing import AsyncIterator
 
-from agno.db.in_memory import InMemoryDb
+from agno.db.json import JsonDb
 from agno.media import Image as AgnoImage
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.agents.wally import build_wally
-from app.config import settings
+from app.config import ROOT_DIR, settings
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 ALLOWED_IMAGE_MIME = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+SESSIONS_DIR = ROOT_DIR / "data" / "sessions"
+SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title=settings.app_name, version=settings.app_version)
 
-_db = InMemoryDb()
+_db = JsonDb(db_path=str(SESSIONS_DIR))
 _agent = build_wally(db=_db)
 
 
